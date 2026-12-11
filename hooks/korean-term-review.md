@@ -8,6 +8,8 @@
 
 API 이름, 용어집, 같은 문서의 첫 정의를 먼저 찾는다. 첫 정의에 영문이나 한국어 풀이를 병기했다면 뒤에서는 채택한 이름을 쓴다. 같은 영어 단어라도 가리키는 대상과 프로젝트 관례에 따라 선택이 달라진다. 예를 들어 Kubernetes의 API 리소스는 ‘오브젝트’, JavaScript·Vue의 데이터 구조는 ‘객체’, HTTP 메시지 엔티티는 ‘개체/표현’으로 쓰며, 함수 선언부의 변수(‘매개변수/인자’)와 호출 시 전달하는 값(‘인수’)도 시점에 따라 구분한다.
 
+‘속성’처럼 여러 대상을 가리키는 말은 코드에서 어떻게 접근하는지 확인한다. JavaScript 객체에서 점 표기법으로 읽는 프로퍼티와 HTML 마크업에 적거나 `getAttribute()`로 읽는 속성은 구별할 수 있다. 한국어 표기는 해당 프로젝트의 용어집을 따른다. 명령에 공식 별칭이 있으면 본문에는 예제에 나온 표기를 쓰고, 두 표기가 모두 나오면 같은 동작을 한다는 점을 밝힌다.
+
 | 문맥 | 교정 전 | 교정 후 | 판단 근거와 출처 |
 | --- | --- | --- | --- |
 | Kubernetes 오브젝트 | 「클러스터의 상태를 나타내기 위해 이 개체를 이용한다.」 | 「클러스터의 상태를 나타내기 위해 이 오브젝트를 이용한다.」 | 앞에서 정의한 ‘쿠버네티스 오브젝트’를 다시 가리킨다. [Kubernetes 교정](https://github.com/kubernetes/website/commit/7de6672cc2464fed437aba6fb5878afadd653bcf#diff-b731dd7c2c3975a87418911373a2fa62d8a9574c4a6d4e8ac40bf06efb5c87ebR17) |
@@ -16,6 +18,8 @@ API 이름, 용어집, 같은 문서의 첫 정의를 먼저 찾는다. 첫 정�
 | 배열 결합 | 「스프레드 문법은 배열을 합칠 때도 활용할 수 있습니다.」 | 「전개 구문은 배열을 합칠 때도 활용할 수 있습니다.」 | 제목과 정의에서 고른 ‘전개 구문’을 사용 예에도 적용했다. [모던 JavaScript 튜토리얼 교정](https://github.com/javascript-tutorial/ko.javascript.info/commit/60c68d953b293ef5b5e44fe37c12e4965ddfd6f3#diff-e9e93fb65fe673c71780d0c3a2c3c5e1d222ebad3d689e794982abee9df0db02R182) |
 | Vue 반응형 객체 | 「즉, 첫 번째 참조에 대한 반응성 연결이 끊어지기 때문에 반응성 개체를 쉽게 "대체(replace)"할 수 없습니다:」 | 「즉, 첫 번째 참조에 대한 반응성 연결이 끊어지기 때문에 반응성 객체를 쉽게 "대체(replace)"할 수 없습니다:」 | 아래 코드(`let state = reactive({ count: 0 })`)가 다루는 대상은 HTTP 엔티티(‘개체’)가 아니라 JavaScript 프록시 객체다. 다음에는 같은 `object/entity` 계열이라도 코드의 자료구조인지 통신 개체인지 확인하고, 프로젝트 관례(Vue·JS는 ‘객체’, Kubernetes는 ‘오브젝트’)를 따른다. (적용 범위: Vue·JS 문서) [Vue 교정](https://github.com/vuejs-translations/docs-ko/commit/5637658358a96d511c85c8931b9869f591f97468#diff-10d1e152d4720391d3e7f68135351884386b7007ecb67e43f266d39f5abfbbafR455) |
 | 함수 매개변수와 인수 | 「매개변수(parameter)를 이용하면 임의의 데이터를 함수 안에 전달할 수 있습니다. 매개변수는 *인수(argument)* 라고 불리기도 합니다」 | 「매개변수(parameter)를 이용하면 임의의 데이터를 함수 안에 전달할 수 있습니다. 매개변수는 *인자(parameter)* 라고 불리기도 합니다.」 | 함수 선언 괄호 안의 변수(`parameter`)와 호출 시 넘기는 값(`argument`)은 가리키는 시점이 다르다. 다음에는 문맥이 함수 정의인지 호출인지 먼저 확인하고, 해당 문서 용어집이 정한 짝(이 문서는 선언부 ‘매개변수/인자’, 호출부 ‘인수’)을 적용한다. (적용 범위: 모던 JavaScript 튜토리얼 관례) [모던 JavaScript 튜토리얼 교정](https://github.com/javascript-tutorial/ko.javascript.info/commit/5930fc9fd926fc8f11c785b6d268c04fc6d101e0#diff-8f9d11b2a8e6c7e0e6fb5b1c16787a7460f53c784a98171434a7590cc2b325dfR140) |
+| JavaScript에서 상속받은 프로퍼티 | 「그런 속성들을 "상속됐다"라고 표현하죠.」 | 「그런 프로퍼티들을 "상속됐다"라고 표현하죠.」 | 앞 예제의 `rabbit.eats`는 프로토타입인 `animal`에서 읽는 객체 프로퍼티다. ‘속성’을 만나면 마크업에 적는 이름인지 객체에서 읽는 이름인지 코드로 확인한다. 객체의 `property`를 ‘프로퍼티’, HTML의 `attribute`를 ‘속성’으로 부르는 것은 이 튜토리얼의 관례다. [프로토타입 상속 교정](https://github.com/javascript-tutorial/ko.javascript.info/pull/161/files#diff-efe4f46d1f0cd6db743244226e2252643e633254ce827ac4e6052c5ec4b9bf3aR73) · [속성과 프로퍼티 예제](https://ko.javascript.info/dom-attributes-and-properties) |
+| `git diff` 옵션의 별칭 | 「Staged 상태인 파일은 `git diff --cached` 옵션으로 확인한다.」 | 「Staged 상태인 파일은 `git diff --cached` 옵션으로 확인한다. --staged와 --cached는 같은 옵션이다.」 | 앞 예제의 `git diff --staged`와 바로 아래의 `git diff --cached`는 모두 스테이징된 변경을 보여 준다. 명령 예제에 옵션 표기가 둘 이상 나오면 도움말에서 같은 명령의 별칭인지 확인하고, 독자가 두 예제를 연결해 읽을 수 있게 설명한다. [Pro Git 교정](https://github.com/progit/progit2-ko/pull/50/files#diff-4239cf37ac060759b765dec6df61456bc4f82cdbe95e3d02b2610ced8d48c3b4R546) · [Git 옵션 설명](https://git-scm.com/docs/git-diff) |
 
 ## 독자가 보게 될 기호나 수행할 작업을 이름에 드러낸다
 
@@ -66,13 +70,24 @@ API 이름, 용어집, 같은 문서의 첫 정의를 먼저 찾는다. 첫 정�
 
 ## 같은 단어라도 코드 값·고유 도구인지 일반 뜻인지 구별한다
 
-본문 설명이나 출력 예시 안의 단어가 코드의 문자열 리터럴, 태그·식별자 이름, 특정 서비스·도구 이름이면 번역하지 않고 그대로 둔다. 일반 어휘 뜻으로 옮기기 전에 앞뒤 코드 블록에 같은 단어가 값이나 식별자로 등장하는지 먼저 대조한다.
+본문 설명이나 출력 예시 안의 단어가 코드의 문자열 리터럴, 태그·식별자 이름, 특정 서비스·도구 이름이면 번역하지 않고 그대로 둔다. 일반 어휘 뜻으로 옮기기 전에 앞뒤 코드 블록에 같은 단어가 값이나 식별자로 등장하는지 먼저 대조한다. 문자열이 코드에 나오면 API가 요구하는 값인지 예제 작성자가 고른 값인지 확인한다. 이름을 자유롭게 정할 수 있으면 예제에 쓴 이름임을 밝히고 API가 그 값을 해석하는 규칙을 쓴다.
 
 | 문맥 | 교정 전 | 교정 후 | 판단 근거와 출처 |
 | --- | --- | --- | --- |
 | React 로그 출력 예시 | 「2. `❌ https://localhost:1234에서 "일반" 방에서 연결 해제되었습니다.` *(개발 전용)*」 | 「2. `❌ https://localhost:1234에서 "general" 방에서 연결 해제되었습니다.` *(개발 전용)*」 | 바로 위 코드의 `useState('general')`, `<option value="general">`와 `console.log`가 출력하는 리터럴 문자열이므로 ‘일반’으로 번역하면 실제 화면 로그와 어긋난다. 다음에는 따옴표·백틱·출력 예시에 든 단어가 코드 속 상태값이나 선택지 리터럴인지 먼저 대조한다. [React 교정](https://github.com/reactjs/ko.react.dev/commit/759ab932c3b08cf0869da8c31af918feea62d4cc#diff-18e65fdfcb3d805e1753b765588456dff1db293fda202f42e36863d0e58607d7R278) |
 | Vue 컴포넌트 태그 이름 | 「`<MyComponent>`는 한 글자(하이픈)가 아닌 두 글자(대문자 두 개)의 차이가 있기 때문에 `<내 컴포넌트>`보다 단일 단어 HTML 앨리먼트와 시각적으로 더 잘 구분됩니다.」 | 「`<MyComponent>`는 한 글자(하이픈)가 아닌 두 글자(대문자 두 개)의 차이가 있기 때문에 `<my-component>`보다 단일 단어 HTML 앨리먼트와 시각적으로 더 잘 구분됩니다.」 | `<my-component>`는 파스칼 케이스(`<MyComponent>`)와 케밥 케이스 표기 차이를 비교하기 위한 코드 태그 식별자다. 다음에는 꺾쇠나 백틱 안의 식별자가 표기법·문법을 비교하는 코드 토큰이면 번역하지 않고 그대로 두었는지 확인한다. (적용 범위: 스타일 가이드처럼 코드 표기 규칙을 비교하는 문맥) [Vue 교정](https://github.com/vuejs-translations/docs-ko/commit/5167fffb573a190a389666015a6ddba3b6f90876#diff-a7f9bac3d1d4e0eb0c1b5e2ff6cbcd597a49d0eb00a413a66ff4178c8c098b60R393) |
 | 커뮤니티 공유용 `gist` | 「소셜 미디어에 공유할 요점을 게시하여 전문성을 강화하세요.」 | 「소셜 미디어에 공유할 gist를 게시하여 전문성을 강화하세요.」 | 여기서 `gist`는 일반 명사 ‘요점’이 아니라 GitHub Gist에 올리는 코드 조각 서비스를 가리킨다. 다음에는 ‘게시하다·공유하다’ 같은 동사 뒤에 오는 단어가 특정 서비스·도구 이름인지 일반 명사인지 확인한다. [Vue 교정](https://github.com/vuejs-translations/docs-ko/commit/b1de392776ea7cbcfa88381871193dd635b6d071#diff-29b19ef9b4a12994a98f18ef7dc79806c0605566c68cbf9a6047570c9123040cR66) |
+| React `<link>`의 `precedence` 값 | 「값은 우선순위에 따라 `"reset"`, `"low"`, `"medium"`, `"high"`가 될 수 있습니다.」 | 「React는 먼저 발견한 `precedence` 값을 "낮은" 우선순위로, 나중에 발견한 값을 "높은" 우선순위로 추론합니다.」 | 스타일시트의 관계를 나타내는 `rel="stylesheet"`는 정해진 표기다. 같은 태그에서 `precedence`의 `"first"`와 `"second"`는 예제에서 붙인 이름이며, React는 값을 처음 발견한 순서로 우선순위를 정한다. 문자열을 나열하기 전에 API 명세와 이름을 바꿔 쓴 예제를 확인한다. [React 교정](https://github.com/reactjs/ko.react.dev/pull/1575/files#diff-a66ffa6d845b3ac6fd0aeb602ea6d30f69a6c4fdd417aacc2837e15534905c66R39) · [스타일시트 예제](https://ko.react.dev/reference/react-dom/components/link#controlling-stylesheet-precedence) |
+
+## 링크에 보이는 이름과 이동할 제목의 ID를 함께 확인한다
+
+문서의 제목이나 링크 문구를 고치면 링크 주소의 `#` 뒤가 실제 제목의 ID와 일치하는지 확인한다. 제목에 ID를 명시하는 문서는 제목과 링크 문구를 고쳐도 그 ID를 유지할 수 있다. 제목에서 ID를 자동으로 만드는 문서는 제목을 바꿀 때 그 절로 이동하는 링크도 확인한다. 다른 문서에서 연결하는 링크도 같은 ID를 가리켜야 한다.
+
+| 문맥 | 교정 전 | 교정 후 | 판단 근거와 출처 |
+| --- | --- | --- | --- |
+| Vue 빠른 시작의 다음 단계 링크 | 「`[Next Steps >](#next-steps)`」 | 「`[다음 단계 >](#next-steps)`」 | 아래 제목도 ‘다음 단계’로 바꿨고 제목에 명시한 `{#next-steps}`는 그대로다. 화면에 보이는 링크 문구를 번역할 때 제목도 같은 이름을 쓰는지, 문서에 명시한 ID가 링크와 일치하는지 확인한다. `{#…}`는 Vue 문서에서 쓰는 제목 ID 표기다. [Vue 교정](https://github.com/vuejs-translations/docs-ko/pull/295/files#diff-8fc7fdbcc4eddb8033398c350ef28f4fd930c56da14005dbb06320c29b00f58bR163) |
+| MDN `let` 설명에서 TDZ 절로 가는 링크 | 「또한 `let`은 `[파서가 구문을 평가해야만 변수를 값으로 초기화](#시간상_사각지대)`(아래 참고)한다는 점도 `var`와 다릅니다.」 | 「또한 `let`은 `[파서가 구문을 평가해야만 변수를 값으로 초기화](#일시적_사각지대)`(아래 참고)한다는 점도 `var`와 다릅니다.」 | 변수를 초기화하기 전에 읽으면 오류가 발생하는 이유를 설명하는 절의 제목을 ‘일시적 사각지대’로 고쳤다. MDN의 이 문서처럼 제목에서 ID를 만들면 링크 문구가 그대로여도 `#` 뒤를 새 제목에 맞추고, 같은 절을 가리키는 다른 문서의 링크도 확인한다. [MDN 교정](https://github.com/mdn/translated-content/pull/17880/files#diff-d60db45cb4412e1747e082ce15b3f82cd371b68d6a00a4de17d864a263070880R34) |
+| Kubernetes 기능 게이트에서 파드 필드 설명으로 가는 링크 | 「``[파드의 `setHostnameAsFQDN` 필드](/ko/docs/concepts/services-networking/dns-pod-service/#파드의-sethostnameasfqdn-필드)``를 참고한다.」 | 「``[파드의 `setHostnameAsFQDN` 필드](/ko/docs/concepts/services-networking/dns-pod-service/#pod-sethostnameasfqdn-field)``를 참고한다.」 | 링크가 가리키는 절에는 파드 명세에서 `setHostnameAsFQDN: true`를 설정했을 때의 동작이 나온다. 교정에서는 제목에 명시한 ID의 공백을 고치고 링크 주소도 그 ID와 맞췄다. 다른 문서의 절로 연결할 때는 해당 제목에 명시한 ID를 직접 확인한다. [Kubernetes 교정](https://github.com/kubernetes/website/pull/27859/files#diff-c0276f283f0796d9137ee681f21995bc9dec29b59e9e30f4e03e6523c51a5affR788) |
 
 ## 어려운 한자어나 직역투 대신 바로 읽히는 쉬운 한국어로 풀어 쓴다
 
