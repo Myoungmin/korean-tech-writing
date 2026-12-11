@@ -38,6 +38,7 @@ class InstallTest(unittest.TestCase):
                          (INSTALLER.parent / 'hooks/explanation-review.md').read_bytes())
         self.assertEqual(codex_rule, claude_rule)
         self.assertTrue((self.profile / '.korean-tech-writing/korean-term-review.md').is_file())
+        self.assertTrue((self.profile / '.korean-tech-writing/korean-term-cases.md').is_file())
 
     def test_global_install(self):
         command = [sys.executable, str(INSTALLER), '--global']

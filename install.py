@@ -9,7 +9,8 @@ import tempfile
 
 
 SOURCE = Path(__file__).resolve().parent / 'hooks'
-ASSETS = ('Check-KoreanTerms.py', 'korean-terms.json', 'korean-term-review.md', 'explanation-review.md')
+ASSETS = ('Check-KoreanTerms.py', 'korean-terms.json', 'korean-term-review.md', 'korean-term-cases.md',
+          'explanation-review.md')
 # 프로젝트 설정을 공유하거나 하위 폴더에서 편집해도 각 PC의 같은 검사기를 호출한다.
 COMMAND = ('py -3 -I -c "from pathlib import Path; from runpy import run_path; '
            "run_path(str(Path.home() / '.korean-tech-writing' / 'Check-KoreanTerms.py'), "
