@@ -56,6 +56,21 @@ CASES = {
             '점검을 끝내면 보조 배터리를 보관함 오른쪽 칸에 넣습니다.',
         ),
     },
+    # https://github.com/vuejs-translations/docs-ko/blob/67d4ee79f666f0393cd82eb53883600c3177821e/src/guide/essentials/reactivity-fundamentals.md#L201
+    '기능 설명': {
+        '교정': (
+            '값을 읽을 때 getter를 거치면 라이브러리가 접근 시점을 추적할 수 있게 해줍니다.',
+            '클라이언트가 응답 데이터에 대한 검증을 수행한 뒤 목록을 갱신합니다.',
+            '렌더링 비용이라는 렌즈로 보면 두 구현의 차이가 드러납니다.',
+        ),
+        '통과': (
+            'getter를 사용하면 라이브러리가 값에 접근한 시점을 추적할 수 있습니다.',
+            '입력값을 검증해야 하는지 여부는 호출자가 정합니다.',
+            '프로젝터 렌즈로 본 이미지에서 가장 밝은 영역을 찾습니다.',
+            '부하 테스트에서 목표 처리량을 달성했습니다.',
+            '백업에 실패할 수 있으므로 복구 절차를 미리 시험하기를 권장합니다.',
+        ),
+    },
 }
 
 # 최초 검토 판정은 위에 보존합니다. 아래 문장은 문맥에 따라 교정 여부가 달라집니다.
@@ -94,6 +109,13 @@ class KoreanTermsHoldoutTest(unittest.TestCase):
                 found = [line[start:end] for _, line, _, start, end in hits]
                 should_report = case['flag'] and 'review_only' not in case
                 self.assertEqual(bool(found), should_report, found)
+
+    def test_protected_spans_separate_phrases(self):
+        for protected in ('`SHA-256`', '「선택적」'):
+            with self.subTest(protected=protected):
+                line = f'무결성에 대한 {protected} 검사를 수행한다. 가장 최적의 방식을 고른다.'
+                hits = self.scan([line], self.terms)
+                self.assertEqual([line[start:end] for _, _, _, start, end in hits], ['가장 최적의'])
 
 
 if __name__ == '__main__':

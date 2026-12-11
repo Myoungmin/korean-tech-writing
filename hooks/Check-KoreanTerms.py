@@ -67,6 +67,8 @@ def scan_line(line, terms):
     hits = []
     for t in terms:
         for m in t['re'].finditer(masked):
+            if line[m.start():m.end()] != m.group():
+                continue  # 공백으로 가린 코드나 인용문 양쪽을 한 표현으로 묶지 않는다.
             if any(e.start() < m.end() and m.start() < e.end()
                    for x in t['except_re'] for e in x.finditer(masked)):
                 continue
@@ -198,12 +200,12 @@ def touched(content, tool, pairs):
     return out
 
 
-ADVICE = ('낱말만 바꿔 끼우지 말고, 그 문장이 가리키는 대상을 업계에서 쓰는 표준 한자어·외래어로 다시 쓴다. '
+ADVICE = ('앞뒤 문장에서 대상과 동작을 확인하고, 문서에서 쓰는 용어로 뜻을 풀어 쓴다. '
           '원문 인용이나 고유명사라 그대로 둬야 하면 `백틱`이나 「」로 감싸거나 그 줄 끝에 <!-- terms-ok -->를 붙인다.')
 
 
 def message(path, found, advice=True):
-    out = [f'[한국어 용어 검사] {path}: 억지 순우리말·직역 표현 {len(found)}곳']
+    out = [f'[한국어 용어 검사] {path}: 검토할 표현 {len(found)}곳']
     for no, line, t, s, e in found[:MAX_REPORT]:
         snippet = line[max(0, s - 20):e + 20].strip()
         out.append(f'  {no}행 「{line[s:e]}」 → {" · ".join(t["suggest"])}   | …{snippet}…')
