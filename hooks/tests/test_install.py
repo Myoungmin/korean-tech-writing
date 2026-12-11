@@ -33,6 +33,9 @@ class InstallTest(unittest.TestCase):
         claude_rule = (self.project / '.claude/rules/korean-tech-writing.md').read_text(encoding='utf-8')
         self.assertIn('korean-terms.json', codex_rule)
         self.assertIn('korean-term-review.md', codex_rule)
+        self.assertIn('explanation-review.md', codex_rule)
+        self.assertEqual((self.profile / '.korean-tech-writing/explanation-review.md').read_bytes(),
+                         (INSTALLER.parent / 'hooks/explanation-review.md').read_bytes())
         self.assertEqual(codex_rule, claude_rule)
         self.assertTrue((self.profile / '.korean-tech-writing/korean-term-review.md').is_file())
 

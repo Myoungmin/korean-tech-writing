@@ -9,7 +9,7 @@ import tempfile
 
 
 SOURCE = Path(__file__).resolve().parent / 'hooks'
-ASSETS = ('Check-KoreanTerms.py', 'korean-terms.json', 'korean-term-review.md')
+ASSETS = ('Check-KoreanTerms.py', 'korean-terms.json', 'korean-term-review.md', 'explanation-review.md')
 # 프로젝트 설정을 공유하거나 하위 폴더에서 편집해도 각 PC의 같은 검사기를 호출한다.
 COMMAND = ('py -3 -I -c "from pathlib import Path; from runpy import run_path; '
            "run_path(str(Path.home() / '.korean-tech-writing' / 'Check-KoreanTerms.py'), "
@@ -19,9 +19,8 @@ END = '<!-- /korean-tech-writing -->'
 RULE = f"""{BEGIN}
 ## 한국어 기술 문서
 
-기술 문서를 쓰거나 검토할 때는 프로젝트에서 이미 쓰는 용어를 따른다. 용어가 어색하면
-`~/.korean-tech-writing/korean-terms.json`의 권장 표현과 예외를 확인한다.
-문장 전체를 고칠 때는 `~/.korean-tech-writing/korean-term-review.md`에서 비슷한 교정 사례를 찾아본다.
+한국어 기술 문서와 채팅 설명에는 `~/.korean-tech-writing/korean-term-review.md`의 기준을 적용한다.
+용어를 고를 때는 같은 폴더의 `korean-terms.json`을, 설명문을 검토할 때는 `explanation-review.md`를 읽는다.
 {END}"""
 
 
