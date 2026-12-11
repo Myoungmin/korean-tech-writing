@@ -27,7 +27,11 @@ class InstallTest(unittest.TestCase):
 
     def test_clean_install(self):
         self.install()
-        self.assertIn('한국어 기술 문서', (self.project / 'AGENTS.md').read_text(encoding='utf-8'))
+        codex_rule = (self.project / 'AGENTS.md').read_text(encoding='utf-8')
+        claude_rule = (self.project / '.claude/rules/korean-tech-writing.md').read_text(encoding='utf-8')
+        self.assertIn('korean-terms.json', codex_rule)
+        self.assertIn('korean-term-review.md', codex_rule)
+        self.assertEqual(codex_rule, claude_rule)
         self.assertTrue((self.profile / '.korean-tech-writing/korean-term-review.md').is_file())
 
     def test_install_twice_and_edit_from_subdirectory(self):
@@ -63,6 +67,36 @@ class InstallTest(unittest.TestCase):
                 result = subprocess.run(hooks[0]['hooks'][0]['command'], shell=True, cwd=docs,
                                         env=self.env, input=json.dumps(payload).encode(), capture_output=True)
                 self.assertEqual(result.returncode, code, result.stderr.decode('utf-8', 'replace'))
+
+    def test_edit_existing_document_in_both_agents(self):
+        self.install()
+        page = self.project / '설명.md'
+        old_line = '격자 칸마다 비용을 둔다.'
+        clean = '빌드 실패 원인을 분석한다.'
+        flagged = 'Jenkins 판 실패 가르기'
+        for old, new, expected in [(clean, flagged, 2), (flagged, clean, 0)]:
+            page.write_text(f'{old_line}\n{new}\n', encoding='utf-8')
+            replacement = {'old_string': old, 'new_string': new}
+            patch = f'*** Begin Patch\n*** Update File: 설명.md\n@@\n-{old}\n+{new}\n*** End Patch'
+            cases = [
+                ('.claude/settings.json', 'Edit', {'file_path': str(page), **replacement}),
+                ('.claude/settings.json', 'MultiEdit', {'file_path': str(page), 'edits': [replacement]}),
+                ('.codex/hooks.json', 'apply_patch', {'command': patch}),
+            ]
+            for settings, tool, tool_input in cases:
+                with self.subTest(tool=tool, new=new):
+                    config = json.loads((self.project / settings).read_bytes())
+                    command = config['hooks']['PostToolUse'][0]['hooks'][0]['command']
+                    payload = {'tool_name': tool, 'cwd': str(self.project), 'tool_input': tool_input}
+                    result = subprocess.run(command, shell=True, cwd=self.project, env=self.env,
+                                            input=json.dumps(payload).encode(), capture_output=True)
+                    warning = result.stderr.decode('utf-8')
+                    self.assertEqual(result.returncode, expected, warning)
+                    if expected == 2:
+                        self.assertIn('2행', warning)
+                        self.assertNotIn('1행', warning)
+                    else:
+                        self.assertEqual(warning, '')
 
     def test_invalid_settings_leave_existing_files_intact(self):
         settings = self.project / '.codex/hooks.json'
