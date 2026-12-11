@@ -1,0 +1,35 @@
+# 한국어 기술 문서 교정
+
+README, API 설명, 개발 가이드, 장애 분석에서 용어와 문장을 다듬을 때 쓰는 교정 기준과 검사기입니다. [교정 기준](hooks/korean-term-review.md)에는 실제 공개 문서의 수정 전후 문장과 출처가 있습니다. [용어 사전](hooks/korean-terms.json)에는 문맥별 권장 표현과 예외가 있습니다.
+
+예를 들어 「칸」이 스프레드시트의 셀을 뜻하면 ‘셀’, 설정의 입력 필드를 뜻하면 ‘필드’가 더 정확합니다. 「두 칸 이동한다」처럼 수를 세는 문장에서는 그대로 씁니다.
+
+## Windows에서 한 번에 설치하기
+
+Python 3.9 이상과 Windows Python 실행기(`py -3`)가 필요합니다. 공개 저장소의 **Code → Download ZIP**으로 받아 압축을 풀거나 Git으로 복제하세요. 압축을 푼 폴더에서 PowerShell을 열고, 아래 경로에 교정을 적용할 프로젝트 루트를 지정하세요.
+
+```powershell
+py -3 .\install.py "D:\work\my-project"
+```
+
+설치기는 사전 예문을 검사한 뒤 사용자 홈의 `.korean-tech-writing` 폴더에 검사기, 사전, 교정 기준을 복사합니다. 지정한 프로젝트의 다음 파일에 교정 지침과 편집 훅을 추가합니다.
+
+| 파일 | 용도 |
+| --- | --- |
+| `AGENTS.md` | Codex 교정 지침. 내용이 있는 `AGENTS.override.md`가 있으면 그 파일에 추가합니다. |
+| `.codex/hooks.json` | Codex에서 `apply_patch`로 편집한 Markdown 검사 |
+| `.claude/rules/korean-tech-writing.md` | Claude Code 교정 지침 |
+| `.claude/settings.json` | Claude Code에서 `Write`, `Edit`, `MultiEdit`으로 편집한 Markdown 검사 |
+
+설치 후 해당 프로젝트에서 새 세션을 여세요. **Codex에서는 신뢰하는 프로젝트에서 처음 한 번 `/hooks` 또는 설정 → Hooks를 열고 용어 검사 명령을 승인해야 합니다.** 기존 프로젝트 지침과 훅에 교정 항목을 추가하는 방식이어서 같은 명령으로 재설치하거나 새로 받은 버전으로 업데이트할 수 있습니다. 설치가 끝나면 다운로드 폴더를 지워도 됩니다. [Codex 훅 문서](https://developers.openai.com/codex/hooks) · [Claude Code 훅 문서](https://code.claude.com/docs/en/hooks)
+
+## 동작 확인
+
+PowerShell에서 아래 두 줄을 각각 실행하세요. 첫 문장은 경고와 종료 코드 2, 고친 문장은 종료 코드 0이 나옵니다.
+
+```powershell
+py -3 "$env:USERPROFILE\.korean-tech-writing\Check-KoreanTerms.py" --text "Jenkins 판 실패 가르기"
+py -3 "$env:USERPROFILE\.korean-tech-writing\Check-KoreanTerms.py" --text "Jenkins 빌드 실패 원인 분석"
+```
+
+에이전트의 편집 훅은 `.md`, `.markdown`, `.mdx`에서 이번 편집에 추가된 표현을 검사합니다. 셸이나 편집기로 직접 쓴 문서는 `--file README.md` 또는 `--dir docs`로 검사할 수 있습니다. 일반 글도 함께 두는 프로젝트에서는 해당 파일 본문에 `<!-- terms-off -->`를 넣으면 편집 훅과 폴더 검사에서 제외됩니다.

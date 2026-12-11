@@ -1,0 +1,106 @@
+"""지정한 Windows 프로젝트에 한국어 기술 문서 교정 지침과 훅을 설치한다."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+SOURCE = Path(__file__).resolve().parent / 'hooks'
+ASSETS = ('Check-KoreanTerms.py', 'korean-terms.json', 'korean-term-review.md')
+# 프로젝트 설정을 공유하거나 하위 폴더에서 편집해도 각 PC의 같은 검사기를 호출한다.
+COMMAND = ('py -3 -I -c "from pathlib import Path; from runpy import run_path; '
+           "run_path(str(Path.home() / '.korean-tech-writing' / 'Check-KoreanTerms.py'), "
+           "run_name='__main__')\"")
+BEGIN = '<!-- korean-tech-writing -->'
+END = '<!-- /korean-tech-writing -->'
+RULE = f"""{BEGIN}
+## 한국어 기술 문서
+
+기술 문서를 쓰거나 검토할 때는 프로젝트에서 이미 쓰는 용어를 따른다. 용어가 어색하면
+`~/.korean-tech-writing/korean-terms.json`의 권장 표현과 예외를 확인한다.
+문장 전체를 고칠 때는 `~/.korean-tech-writing/korean-term-review.md`에서 비슷한 교정 사례를 찾아본다.
+{END}"""
+
+
+def with_rule(path, original):
+    text = original.decode('utf-8')
+    newline = '\r\n' if '\r\n' in text else '\n'
+    block = RULE.replace('\n', newline)
+    if BEGIN in text or END in text:
+        if text.count(BEGIN) != 1 or text.count(END) != 1 or text.index(END) < text.index(BEGIN):
+            raise ValueError(f'{path}의 교정 지침 시작·종료 표시를 확인하세요.')
+        start = text.index(BEGIN)
+        stop = text.index(END) + len(END)
+        text = text[:start] + block + text[stop:]
+    else:
+        if text.strip('\ufeff'):
+            text += newline if text.endswith('\n') else newline * 2
+        text += block + newline
+    return text.encode('utf-8')
+
+
+def with_hook(path, original):
+    try:
+        config = json.loads(original.decode('utf-8-sig')) if original else {}
+        groups = config.setdefault('hooks', {}).setdefault('PostToolUse', [])
+        group = {'matcher': 'Write|Edit|MultiEdit',
+                 'hooks': [{'type': 'command', 'command': COMMAND, 'timeout': 10}]}
+        if group in groups:
+            return original
+        groups.append(group)
+    except (ValueError, AttributeError, TypeError) as error:
+        raise ValueError(f'{path}의 훅 설정을 읽을 수 없습니다. {error}') from error
+    return (json.dumps(config, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+
+
+def write_file(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+        temp_path = Path(temp.name)
+    try:
+        temp_path.write_bytes(content)
+        os.replace(temp_path, path)
+    finally:
+        temp_path.unlink(missing_ok=True)
+
+
+def install(project):
+    if not project.is_dir():
+        raise ValueError(f'프로젝트 폴더를 찾을 수 없습니다. {project}')
+    subprocess.run([sys.executable, '-I', str(SOURCE / ASSETS[0]), '--selftest'], check=True)
+    destination = Path.home() / '.korean-tech-writing'
+    plan = {destination / name: (SOURCE / name).read_bytes() for name in ASSETS}
+    instructions = project / 'AGENTS.override.md'
+    if not instructions.is_file() or not instructions.read_text(encoding='utf-8-sig').strip():
+        instructions = project / 'AGENTS.md'
+    settings = {
+        instructions: with_rule,
+        project / '.claude/rules/korean-tech-writing.md': with_rule,
+        project / '.codex/hooks.json': with_hook,
+        project / '.claude/settings.json': with_hook,
+    }
+    for path, update in settings.items():
+        target = path.resolve()
+        if not target.is_relative_to(project):
+            raise ValueError(f'프로젝트 밖의 파일을 가리키는 링크입니다. {path}')
+        original = target.read_bytes() if target.exists() else b''
+        plan[target] = update(target, original)
+    changed = 0
+    for path, content in plan.items():
+        if not path.exists() or path.read_bytes() != content:
+            write_file(path, content)
+            changed += 1
+    print(f'교정 환경 설치 완료 · 변경한 파일 {changed}개\n프로젝트 {project}\n교정 자료 {destination}')
+    print('Codex에서는 신뢰하는 프로젝트에서 /hooks 또는 설정 > Hooks를 열어 용어 검사기를 승인하세요.')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('project', type=Path, metavar='프로젝트', help='교정을 적용할 프로젝트 루트')
+    try:
+        install(parser.parse_args().project.resolve())
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(f'설치 중단 · {error}')

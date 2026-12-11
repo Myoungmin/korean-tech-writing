@@ -1,0 +1,112 @@
+[
+  {
+    "id": "tool-install-1",
+    "text": "Helm 설치가 끝나면 예제 차트 꾸러미를 내려받아 차트의 기본 설정을 확인합니다.",
+    "flag": true,
+    "source": "https://github.com/helm/helm-www/pull/1779/files"
+  },
+  {
+    "id": "tool-install-2",
+    "text": "Homebrew로 Helm을 설치한 뒤 `helm version`으로 설치된 버전을 확인합니다.",
+    "flag": false,
+    "source": "https://helm.sh/ko/docs/v3/intro/install/"
+  },
+  {
+    "id": "angular-1",
+    "text": "새 프로젝트에서 라우팅을 사용하려면 라우팅 길라잡이의 예제를 실행합니다.",
+    "flag": true,
+    "source": "https://angular.kr/guide/routing/"
+  },
+  {
+    "id": "angular-2",
+    "text": "Angular 업데이트 가이드에서 현재 버전과 이전하려는 버전을 선택합니다.",
+    "flag": false,
+    "source": "https://angular.kr/update-guide/"
+  },
+  {
+    "id": "chef-1",
+    "text": "Chef 노드 설정을 담은 요리책을 배포하기 전에 레시피를 검증합니다.",
+    "flag": true,
+    "source": "https://learn.microsoft.com/ko-kr/azure/cyclecloud/cluster-references/chef-reference?view=cyclecloud-8",
+    "review_only": "제품명과 용어 사이에 설명이 들어가므로 가리키는 대상을 문맥에서 확인합니다."
+  },
+  {
+    "id": "chef-2",
+    "text": "Chef 쿡북의 레시피를 수정해 패키지가 이미 설치된 노드에서는 설치 작업을 건너뜁니다.",
+    "flag": false,
+    "source": "https://learn.microsoft.com/ko-kr/azure/cyclecloud/cluster-references/chef-reference?view=cyclecloud-8"
+  },
+  {
+    "id": "code-1",
+    "text": "`RegisterValueChangedCallback`에 넘긴 이벤트 함수에서 슬라이더의 새 값을 읽도록 바꿨습니다.",
+    "flag": true,
+    "source": "https://docs.unity3d.com/kr/2023.2/Manual/UIE-Events-Handling.html",
+    "review_only": "등록한 콜백과 Unity가 호출하는 이벤트 함수를 문맥에서 구분합니다."
+  },
+  {
+    "id": "code-2",
+    "text": "프로덕션에서 실행 중인 설정의 원판을 내려받아 수정본과 비교합니다.",
+    "flag": true,
+    "source": "https://kubernetes.io/ko/docs/tasks/manage-kubernetes-objects/declarative-config/"
+  },
+  {
+    "id": "build-1",
+    "text": "nightly 판에서 테스트는 성공했지만 패키징은 실패했습니다.",
+    "flag": true,
+    "source": "https://learn.microsoft.com/ko-kr/visualstudio/msbuild/diagnosing-task-failures?view=visualstudio"
+  },
+  {
+    "id": "build-2",
+    "text": "패키징 오류를 진단하려면 마지막으로 성공한 워크플로 실행과 로그를 비교합니다.",
+    "flag": false,
+    "source": "https://docs.github.com/ko/actions/how-tos/monitor-workflows/use-workflow-run-logs"
+  },
+  {
+    "id": "physical-1",
+    "text": "전사될 표면에 먼지가 남지 않도록 금속 원판의 가장자리를 닦습니다.",
+    "flag": false,
+    "source": "https://patents.google.com/patent/KR102928610B1/ko"
+  },
+  {
+    "id": "physical-2",
+    "text": "세척한 선반을 말린 뒤 냉장실 문 아래쪽 수납 칸에 끼웁니다.",
+    "flag": false,
+    "source": "https://rk-upfile.rinnai.co.kr/explain/RRF-113E%EC%99%B8%28100604%29.pdf#page=10"
+  },
+  {
+    "id": "vite-1",
+    "text": "Vite가 프로덕션 빌드에서 정적 자산에 붙인 해시를 배포 목록에서 확인합니다.",
+    "flag": true,
+    "source": "https://github.com/vitejs/docs-ko/pull/658/files"
+  },
+  {
+    "id": "vite-2",
+    "text": "Vite 빌드에서 자산 관리 화면의 아이콘을 정적 에셋으로 번들에 포함합니다.",
+    "flag": false,
+    "source": "https://github.com/vitejs/docs-ko/pull/658/files"
+  },
+  {
+    "id": "helm-1",
+    "text": "Helm 인스톨러 스크립트를 내려받고 내용을 확인한 뒤 실행합니다.",
+    "flag": true,
+    "source": "https://github.com/helm/helm-www/pull/1779/files"
+  },
+  {
+    "id": "helm-2",
+    "text": "Helm 설치 스크립트를 실행한 뒤 `helm help`로 CLI가 경로에 등록됐는지 확인합니다.",
+    "flag": false,
+    "source": "https://github.com/helm/helm-www/pull/1779/files"
+  },
+  {
+    "id": "angular-cookbook-1",
+    "text": "Angular 요리책의 동적 컴포넌트 예제에서 컴포넌트를 생성하는 위치를 확인합니다.",
+    "flag": true,
+    "source": "https://github.com/angular/angular-ko/commit/8488aa54340f"
+  },
+  {
+    "id": "angular-cookbook-2",
+    "text": "Angular 쿡북의 컴포넌트 통신 예제에서 부모가 자식에게 값을 전달하는 코드를 확인합니다.",
+    "flag": false,
+    "source": "https://github.com/angular/angular-ko/commit/8488aa54340f"
+  }
+]
