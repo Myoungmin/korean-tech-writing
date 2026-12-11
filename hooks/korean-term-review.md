@@ -43,6 +43,12 @@ API 이름, 용어집, 같은 문서의 첫 정의를 먼저 찾는다. 첫 정�
 | `Map.groupBy()` 반환 요소 | 「반환된 `Map`과 원본 순회 가능한 요소는 동일합니다. 깊은 복사가 아닙니다. 요소의 내부 구조를 변경하면 원본 순회 가능한 요소와 반환된 `Map`에 모두 반영됩니다.」 | 「반환된 `Map`에 들어 있는 요소와 원본 순회 가능한 객체의 요소는 같은 요소입니다(깊은 복사가 아닙니다). 요소의 내부 구조를 변경하면 원본 순회 가능한 객체와 반환된 `Map`에 모두 반영됩니다.」 | 예제(`inventory` 배열과 `result.get(restock)`)에서 공유되는 것은 컨테이너(`Map`과 원본 `iterable` 객체) 자체가 아니라 그 안에 담긴 요소 객체다. 다음에는 ‘원본과 반환값이 같다’고 쓰기 전에 컨테이너가 같은지, 내부 요소의 참조가 같은지 확인한다. [MDN Web Docs 교정](https://github.com/mdn/translated-content/commit/6b42e5b44933b51aafd08080081b0961bf85d211#diff-543bba4c0d0eb3b96e900b4b9b3132b36b8843089aecbaceab6deb117066e0cfR62) |
 | 곱하기 연산자 설명 | 「곱하기 연산자(`*`)는 두 연산자의 곱을 구합니다.」 | 「곱하기 연산자(`*`)는 두 피연산자의 곱을 구합니다.」 | 예제 `3 * 4`에서 `*` 기호가 ‘연산자’이고 양옆의 `3`과 `4`는 ‘피연산자’다. 다음에는 연산이나 문법을 설명할 때 기호 자체를 가리키는지, 그 입력으로 받는 대상 값을 가리키는지 구분한다. [MDN Web Docs 교정](https://github.com/mdn/translated-content/commit/1ff64af31eef62af15209b22ad5f65ade29cb4ae#diff-5ebd08db78c97502af5da7c7c3cac8bedc7fd8bdc6a0c18682c21d54ed4e2268R8) |
 
+### 명령 출력을 설명할 때
+
+각 열의 값으로 무엇을 확인할 수 있는지 살펴본다. Kubernetes의 서비스 디버깅 안내서는 `kubectl get pods`의 `AGE`에 표시된 `1h`를 근거로 파드가 정상적으로 실행됐고 충돌도 없었다고 설명한다. 구현을 보면 `AGE`는 파드가 생성된 뒤 지난 시간이다. 같은 출력에서 현재 상태는 `STATUS`에, 컨테이너 재시작 횟수는 `RESTARTS`에 표시된다. [안내서의 출력과 설명](https://github.com/kubernetes/website/blob/8a1d8004bb13cdff2193739d6fe8fb1eab850c71/content/ko/docs/tasks/debug/debug-application/debug-service.md#L428-L443) · [파드 출력 열을 채우는 코드](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/printers/internalversion/printers.go#L1033)
+
+이 예제의 설명은 이렇게 고쳐 쓸 수 있다. 「세 파드 모두 생성된 지 약 한 시간이 지났다. 현재 상태는 `Running`이고 컨테이너 재시작 횟수는 모두 0이다.」
+
 ## 동작의 주체, 대상, 방향을 코드에 대응시킨다
 
 누가 무엇을 받아 어디에 적용하는지, 통신이나 관찰이 어느 쪽에서 시작해 무엇을 대상으로 하는지 먼저 적는다. 같은 단어(`initiated` 등)라도 동작의 성격과 방향에 따라 다르게 옮기며, 비유나 피동 표현 때문에 주체·대상이 흐려지면 코드의 식별자를 주어 또는 목적어에 놓고 동사까지 다시 고친다.
