@@ -6,24 +6,36 @@ README, API 설명, 개발 가이드, 장애 분석에서 용어와 문장을 �
 
 ## Windows에서 한 번에 설치하기
 
-Python 3.9 이상과 Windows Python 실행기(`py -3`)가 필요합니다. 공개 저장소의 **Code → Download ZIP**으로 받아 압축을 풀거나 Git으로 복제하세요. 압축을 푼 폴더에서 PowerShell을 열고, 아래 경로에 교정을 적용할 프로젝트 루트를 지정하세요.
+Python 3.9 이상과 Windows Python 실행기(`py -3`)가 필요합니다. 공개 저장소의 **Code → Download ZIP**으로 받아 압축을 풀거나 Git으로 복제하세요. 압축을 푼 폴더에서 PowerShell을 열고 적용 범위를 선택하세요.
+
+**현재 사용자의 모든 프로젝트에 적용하려면** 아래 명령을 한 번 실행하세요.
+
+```powershell
+py -3 .\install.py --global
+```
+
+**한 프로젝트에만 적용하려면** 해당 프로젝트의 루트 경로를 지정하세요.
 
 ```powershell
 py -3 .\install.py "D:\work\my-project"
 ```
 
-명령 한 번으로 Claude Code와 Codex를 함께 설정합니다. 두 도구는 사용자 홈의 `.korean-tech-writing` 폴더에 설치된 검사기, 사전, 교정 기준을 공유합니다. 설치기는 먼저 사전 예문을 검사하고, 지정한 프로젝트의 다음 파일에 지침과 편집 훅을 추가합니다.
+두 명령 모두 사전 예문을 검사하고 Claude Code와 Codex를 함께 설정합니다. 두 도구는 사용자 홈의 `.korean-tech-writing` 폴더에 설치된 검사기, 사전, 교정 기준을 공유합니다.
 
-| 파일 | 용도 |
-| --- | --- |
-| `AGENTS.md` | Codex 교정 지침. 내용이 있는 `AGENTS.override.md`가 있으면 그 파일에 추가합니다. |
-| `.codex/hooks.json` | Codex에서 `apply_patch`로 편집한 Markdown 검사 |
-| `.claude/rules/korean-tech-writing.md` | Claude Code 교정 지침 |
-| `.claude/settings.json` | Claude Code에서 `Write`, `Edit`, `MultiEdit`으로 편집한 Markdown 검사 |
+| 용도 | 전역 설치 기본 경로 | 프로젝트 설치 경로 |
+| --- | --- | --- |
+| Codex 교정 지침 | `~/.codex/AGENTS.md` | `AGENTS.md` |
+| Codex 편집 훅 | `~/.codex/hooks.json` | `.codex/hooks.json` |
+| Claude Code 교정 지침 | `~/.claude/rules/korean-tech-writing.md` | `.claude/rules/korean-tech-writing.md` |
+| Claude Code 편집 훅 | `~/.claude/settings.json` | `.claude/settings.json` |
+
+전역 설치는 `CODEX_HOME`과 `CLAUDE_CONFIG_DIR`에 지정된 설정 폴더를 따릅니다. Codex 지침 폴더에 내용이 있는 `AGENTS.override.md`가 있으면 그 파일에 추가합니다. 전역 설정 파일이 심볼릭 링크이면 링크가 가리키는 원본에 교정 항목을 추가합니다.
+
+프로젝트 설치를 먼저 했다면 전역 설치 후 그 프로젝트에서 같은 훅이 두 번 실행될 수 있습니다. 이때는 위 표의 프로젝트 편집 훅 설정 두 곳에서 `Check-KoreanTerms.py`를 실행하는 항목만 제거하세요.
 
 설치 후 해당 프로젝트에서 새 세션을 여세요.
 
-- **Claude Code**에서 `/hooks`를 열고 `PostToolUse` 목록에 `Check-KoreanTerms.py`를 실행하는 프로젝트 훅이 있는지 확인할 수 있습니다. [Claude Code 훅 문서](https://code.claude.com/docs/en/hooks)
+- **Claude Code**에서 `/hooks`를 열고 `PostToolUse` 목록에 `Check-KoreanTerms.py`를 실행하는 훅이 있는지 확인할 수 있습니다. [Claude Code 훅 문서](https://code.claude.com/docs/en/hooks)
 - **Codex**에서는 신뢰하는 프로젝트에서 처음 한 번 `/hooks` 또는 설정 → Hooks를 열고 같은 용어 검사 명령을 승인하세요. [Codex 훅 문서](https://developers.openai.com/codex/hooks)
 
 같은 설치 명령으로 재설치하거나 새로 받은 버전으로 업데이트할 수 있습니다. 설치가 끝나면 다운로드 폴더를 지워도 됩니다.

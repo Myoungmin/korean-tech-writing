@@ -1,4 +1,4 @@
-"""지정한 Windows 프로젝트에 한국어 기술 문서 교정 지침과 훅을 설치한다."""
+"""Windows 사용자 계정 또는 프로젝트에 한국어 기술 문서 교정 지침과 훅을 설치한다."""
 import argparse
 import json
 import os
@@ -68,23 +68,34 @@ def write_file(path, content):
 
 
 def install(project):
-    if not project.is_dir():
-        raise ValueError(f'프로젝트 폴더를 찾을 수 없습니다. {project}')
+    home = Path.home()
+    if project is None:
+        codex = Path(os.environ.get('CODEX_HOME') or home / '.codex').expanduser()
+        claude = Path(os.environ.get('CLAUDE_CONFIG_DIR') or home / '.claude').expanduser()
+        instructions_dir = codex
+        scope = '현재 Windows 사용자 계정 전체'
+    else:
+        project = project.resolve()
+        if not project.is_dir():
+            raise ValueError(f'프로젝트 폴더를 찾을 수 없습니다. {project}')
+        codex, claude = project / '.codex', project / '.claude'
+        instructions_dir = project
+        scope = f'프로젝트 {project}'
     subprocess.run([sys.executable, '-I', str(SOURCE / ASSETS[0]), '--selftest'], check=True)
-    destination = Path.home() / '.korean-tech-writing'
+    destination = home / '.korean-tech-writing'
     plan = {destination / name: (SOURCE / name).read_bytes() for name in ASSETS}
-    instructions = project / 'AGENTS.override.md'
+    instructions = instructions_dir / 'AGENTS.override.md'
     if not instructions.is_file() or not instructions.read_text(encoding='utf-8-sig').strip():
-        instructions = project / 'AGENTS.md'
+        instructions = instructions_dir / 'AGENTS.md'
     settings = {
         instructions: with_rule,
-        project / '.claude/rules/korean-tech-writing.md': with_rule,
-        project / '.codex/hooks.json': with_hook,
-        project / '.claude/settings.json': with_hook,
+        claude / 'rules/korean-tech-writing.md': with_rule,
+        codex / 'hooks.json': with_hook,
+        claude / 'settings.json': with_hook,
     }
     for path, update in settings.items():
         target = path.resolve()
-        if not target.is_relative_to(project):
+        if project is not None and not target.is_relative_to(project):
             raise ValueError(f'프로젝트 밖의 파일을 가리키는 링크입니다. {path}')
         original = target.read_bytes() if target.exists() else b''
         plan[target] = update(target, original)
@@ -93,14 +104,16 @@ def install(project):
         if not path.exists() or path.read_bytes() != content:
             write_file(path, content)
             changed += 1
-    print(f'교정 환경 설치 완료 · 변경한 파일 {changed}개\n프로젝트 {project}\n교정 자료 {destination}')
-    print('Codex에서는 신뢰하는 프로젝트에서 /hooks 또는 설정 > Hooks를 열어 용어 검사기를 승인하세요.')
+    print(f'교정 환경 설치 완료 · 변경한 파일 {changed}개\n적용 범위 {scope}\n교정 자료 {destination}')
+    print('Codex에서 /hooks 또는 설정 > Hooks를 열어 용어 검사기를 승인하세요.')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('project', type=Path, metavar='프로젝트', help='교정을 적용할 프로젝트 루트')
+    scope = parser.add_mutually_exclusive_group(required=True)
+    scope.add_argument('--global', action='store_true', dest='global_install', help='현재 사용자의 모든 프로젝트에 적용')
+    scope.add_argument('project', type=Path, nargs='?', metavar='프로젝트', help='교정을 적용할 프로젝트 루트')
     try:
-        install(parser.parse_args().project.resolve())
+        install(parser.parse_args().project)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f'설치 중단 · {error}')

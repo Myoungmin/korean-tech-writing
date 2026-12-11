@@ -20,6 +20,8 @@ class InstallTest(unittest.TestCase):
         self.project = self.root / '기술 문서'
         self.project.mkdir()
         self.env = dict(os.environ, USERPROFILE=str(self.profile), PYTHONIOENCODING='utf-8')
+        self.env.pop('CODEX_HOME', None)
+        self.env.pop('CLAUDE_CONFIG_DIR', None)
 
     def install(self, check=True):
         return subprocess.run([sys.executable, str(INSTALLER), str(self.project)],
@@ -33,6 +35,46 @@ class InstallTest(unittest.TestCase):
         self.assertIn('korean-term-review.md', codex_rule)
         self.assertEqual(codex_rule, claude_rule)
         self.assertTrue((self.profile / '.korean-tech-writing/korean-term-review.md').is_file())
+
+    def test_global_install(self):
+        command = [sys.executable, str(INSTALLER), '--global']
+        for _ in range(2):
+            subprocess.run(command, cwd=self.project, env=self.env, capture_output=True, check=True)
+        self.assertEqual(list(self.project.iterdir()), [])
+        codex = self.profile / '.codex'
+        claude = self.profile / '.claude'
+        self.assertEqual((codex / 'AGENTS.md').read_bytes(), (claude / 'rules/korean-tech-writing.md').read_bytes())
+        sample = self.project / '설명.md'
+        sample.write_text('Jenkins 판 실패 가르기', encoding='utf-8')
+        for settings, tool, inputs in [
+            (codex / 'hooks.json', 'apply_patch', {'command': '*** Begin Patch\n*** Add File: 설명.md\n+Jenkins 판 실패 가르기\n*** End Patch'}),
+            (claude / 'settings.json', 'Write', {'file_path': str(sample), 'content': 'Jenkins 판 실패 가르기'}),
+        ]:
+            groups = json.loads(settings.read_bytes())['hooks']['PostToolUse']
+            self.assertEqual(len(groups), 1)
+            payload = {'cwd': str(self.project), 'tool_name': tool, 'tool_input': inputs}
+            result = subprocess.run(groups[0]['hooks'][0]['command'], shell=True, cwd=self.project, env=self.env,
+                                    input=json.dumps(payload).encode(), capture_output=True)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn('1행', result.stderr.decode('utf-8'))
+
+    def test_global_install_uses_configured_directories(self):
+        codex, claude = self.root / 'codex 설정', self.root / 'claude 설정'
+        codex.mkdir()
+        claude.mkdir()
+        existing = codex / 'AGENTS.override.md'
+        existing.write_text('기존 지침\n', encoding='utf-8')
+        settings = claude / 'settings.json'
+        settings.write_text('{"language": "korean"}', encoding='utf-8')
+        env = dict(self.env, CODEX_HOME=str(codex), CLAUDE_CONFIG_DIR=str(claude))
+        subprocess.run([sys.executable, str(INSTALLER), '--global'], cwd=self.project, env=env, capture_output=True, check=True)
+        self.assertTrue(existing.read_text(encoding='utf-8').startswith('기존 지침\n'))
+        self.assertIn('korean-terms.json', existing.read_text(encoding='utf-8'))
+        self.assertTrue((codex / 'hooks.json').is_file())
+        self.assertTrue((claude / 'rules/korean-tech-writing.md').is_file())
+        self.assertEqual(json.loads(settings.read_bytes())['language'], 'korean')
+        self.assertFalse((codex / 'AGENTS.md').exists())
+        self.assertFalse((self.profile / '.codex').exists())
 
     def test_install_twice_and_edit_from_subdirectory(self):
         settings = self.project / '.claude/settings.json'
