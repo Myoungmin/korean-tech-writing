@@ -21,7 +21,8 @@ RULE = f"""{BEGIN}
 ## 한국어 기술 문서
 
 한국어 기술 문서와 채팅 설명에는 `~/.korean-tech-writing/korean-term-review.md`의 기준을 적용한다.
-용어를 고를 때는 같은 폴더의 `korean-terms.json`을, 설명문을 검토할 때는 `explanation-review.md`를 읽는다.
+용어를 고를 때는 같은 폴더의 `korean-terms.json`을 통째로 읽지 말고 해당 단어로 검색한다.
+설명문을 검토할 때는 `explanation-review.md`를 읽는다.
 {END}"""
 
 
