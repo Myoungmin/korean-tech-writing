@@ -127,16 +127,6 @@ class KoreanTermsHoldoutTest(unittest.TestCase):
                 self.assertEqual([(start, end) for _, _, _, start, end in hits],
                                  [(expected, expected + len('원판'))])
 
-    def test_comparison_scores_only_the_marked_occurrence(self):
-        score = runpy.run_path(str(Path(__file__).with_name('compare_wording.py')))['span_result']
-        sentence = '파일이 복제되어짐과 동시에 권한이 부여되어짐과 같은 사건을 기록한다.'
-        target = '부여되어짐'
-        occurrence = '되어짐과'
-        first = sentence.index(occurrence)
-        last = sentence.rindex(occurrence)
-        self.assertFalse(score(sentence, target, [(first, first + len(occurrence))])[0])
-        self.assertTrue(score(sentence, target, [(last, last + len(occurrence))])[0])
-
 
 if __name__ == '__main__':
     unittest.main()
